@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>SynthLyrics — AI Music Generator</title>
+  <link rel="stylesheet" href="style.css"/>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=Space+Mono:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet"/>
+</head>
+<body>
+
+  <!-- Animated background grid -->
+  <div class="bg-grid"></div>
+  <div class="bg-orb orb1"></div>
+  <div class="bg-orb orb2"></div>
+  <div class="bg-orb orb3"></div>
+
+  <div class="container">
+
+    <!-- Header -->
+    <header class="header">
+      <div class="logo">
+        <span class="logo-icon">◈</span>
+        <span class="logo-text">SynthLyrics</span>
+      </div>
+      <p class="tagline">Turn your words into music — powered by AI</p>
+    </header>
+
+    <!-- Main card -->
+    <main class="card">
+
+      <!-- Step 1: Lyrics -->
+      <section class="section">
+        <label class="section-label">
+          <span class="step-num">01</span>
+          Your Lyrics
+        </label>
+        <div class="textarea-wrap">
+          <textarea
+            id="lyrics"
+            placeholder="Type or paste your lyrics here...&#10;&#10;e.g. Standing on the rooftop, staring at the sky&#10;Neon lights are flashing, time is passing by..."
+            maxlength="1000"
+          ></textarea>
+          <div class="char-count"><span id="charCount">0</span> / 1000</div>
+        </div>
+      </section>
+
+      <!-- Step 2: Style + Mood + Duration (grid) -->
+      <section class="section controls-grid">
+
+        <div class="control-group">
+          <label class="section-label">
+            <span class="step-num">02</span>
+            Music Style
+          </label>
+          <div class="select-wrap">
+            <select id="style">
+              <option value="pop">🎵 Pop</option>
+              <option value="rap">🎤 Rap / Hip-Hop</option>
+              <option value="sad">💙 Sad / Indie</option>
+              <option value="romantic">💕 Romantic / R&B</option>
+              <option value="edm">⚡ EDM / Electronic</option>
+              <option value="rock">🎸 Rock</option>
+              <option value="jazz">🎷 Jazz / Soul</option>
+              <option value="cinematic">🎬 Cinematic / Epic</option>
+            </select>
+            <span class="select-arrow">▾</span>
+          </div>
+        </div>
+
+        <div class="control-group">
+          <label class="section-label">
+            <span class="step-num">03</span>
+            Mood
+          </label>
+          <div class="mood-grid">
+            <button class="mood-btn active" data-mood="happy">😊 Happy</button>
+            <button class="mood-btn" data-mood="emotional">😢 Emotional</button>
+            <button class="mood-btn" data-mood="aggressive">🔥 Aggressive</button>
+            <button class="mood-btn" data-mood="calm">🌙 Calm</button>
+          </div>
+        </div>
+
+        <div class="control-group">
+          <label class="section-label">
+            <span class="step-num">04</span>
+            Duration
+          </label>
+          <div class="duration-grid">
+            <button class="dur-btn active" data-sec="30">0:30</button>
+            <button class="dur-btn" data-sec="60">1:00</button>
+            <button class="dur-btn" data-sec="120">2:00</button>
+            <button class="dur-btn" data-sec="180">3:00</button>
+          </div>
+        </div>
+
+      </section>
+
+      <!-- Generate button -->
+      <section class="section btn-section">
+        <button class="generate-btn" id="generateBtn" onclick="generateMusic()">
+          <span class="btn-icon">✦</span>
+          <span class="btn-text">Generate Song</span>
+          <span class="btn-shimmer"></span>
+        </button>
+      </section>
+
+      <!-- Loading state -->
+      <div class="loading-panel" id="loadingPanel" style="display:none;">
+        <div class="waveform-loader">
+          <span></span><span></span><span></span><span></span><span></span>
+          <span></span><span></span><span></span><span></span><span></span>
+        </div>
+        <p class="loading-status" id="loadingStatus">Initializing AI pipeline...</p>
+        <div class="progress-bar">
+          <div class="progress-fill" id="progressFill"></div>
+        </div>
+        <div class="pipeline-steps" id="pipelineSteps">
+          <div class="pipe-step" id="step-lyrics">📝 Processing lyrics</div>
+          <div class="pipe-step" id="step-melody">🎹 Generating melody (MusicGen)</div>
+          <div class="pipe-step" id="step-voice">🎤 Synthesizing singing voice (Bark TTS)</div>
+          <div class="pipe-step" id="step-merge">🔀 Merging audio tracks (FFmpeg)</div>
+          <div class="pipe-step" id="step-export">📦 Exporting final MP3</div>
+        </div>
+      </div>
+
+      <!-- Output / Player -->
+      <div class="output-panel" id="outputPanel" style="display:none;">
+        <div class="output-header">
+          <span class="output-tag">✓ Song Ready</span>
+          <span class="output-meta" id="outputMeta"></span>
+        </div>
+        <div class="player-card">
+          <div class="player-visual">
+            <div class="vinyl" id="vinyl">
+              <div class="vinyl-center"></div>
+            </div>
+            <div class="track-info">
+              <div class="track-title" id="trackTitle">AI Generated Song</div>
+              <div class="track-sub" id="trackSub">Style • Mood</div>
+            </div>
+          </div>
+          <audio id="audioPlayer" controls></audio>
+          <div class="download-row">
+            <a class="download-btn" id="downloadBtn" href="#" download>
+              ↓ Download MP3
+            </a>
+            <button class="new-btn" onclick="resetUI()">+ New Song</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Error panel -->
+      <div class="error-panel" id="errorPanel" style="display:none;">
+        <span class="error-icon">⚠</span>
+        <p class="error-msg" id="errorMsg">Something went wrong.</p>
+        <button class="retry-btn" onclick="resetUI()">Try Again</button>
+      </div>
+
+    </main>
+
+    <!-- Footer pipeline info -->
+    <footer class="footer">
+      <span>AI Stack:</span>
+      <span class="badge">Meta MusicGen</span>
+      <span class="badge">Bark TTS</span>
+      <span class="badge">FFmpeg</span>
+      <span class="badge">Flask API</span>
+    </footer>
+
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
